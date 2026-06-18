@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BuildingConnect — Flat Member Portal</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap');
+
+  :root[data-theme="dark"] {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3248;
+    --accent: #4f8ef7;
+    --accent2: #7c5cfc;
+    --green: #22c55e;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --text: #e8eaf6;
+    --muted: #8890b0;
+    --card: #1e2236;
+    --input-bg: #22263a;
+  }
+
+  :root[data-theme="light"] {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface2: #f1f5f9;
+    --border: #cbd5e1;
+    --accent: #3b82f6;
+    --accent2: #6366f1;
+    --green: #16a34a;
+    --yellow: #d97706;
+    --red: #dc2626;
+    --text: #0f172a;
+    --muted: #64748b;
+    --card: #ffffff;
+    --input-bg: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  /* TOP NAV */
+  .topnav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .logo span { font-weight: 400; -webkit-text-fill-color: var(--muted); }
+
+  .nav-controls { display: flex; align-items: center; gap: 20px; }
+
+  /* EXPLICIT DARK MODE SWITCH STYLE */
+  .theme-switch-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .theme-switch {
+    display: inline-block;
+    height: 24px;
+    position: relative;
+    width: 48px;
+  }
+
+  .theme-switch input { display:none; }
+
+  .slider {
+    background-color: #cbd5e1;
+    bottom: 0;
+    cursor: pointer;
+    left: 0;
+    position: relative;
+    right: 0;
+    top: 0;
+    transition: .4s;
+    border-radius: 34px;
+    display: block;
+    height: 24px;
+    width: 48px;
+  }
+
+  .slider:before {
+    background-color: white;
+    bottom: 3px;
+    content: "";
+    height: 18px;
+    left: 4px;
+    position: absolute;
+    transition: .4s;
+    width: 18px;
+    border-radius: 50%;
+  }
+
+  input:checked + .slider { background-color: var(--accent); }
+  input:checked + .slider:before { transform: translateX(22px); }
+
+  .logout-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--red);
+    background: rgba(239,68,68,0.1);
+    color: var(--red);
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  /* AUTH SCREENS */
+  .auth-container {
+    max-width: 420px;
+    margin: 80px auto;
+    padding: 32px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+  }
+
+  .auth-container h2 { font-family: 'Space Grotesk', sans-serif; margin-bottom: 24px; text-align: center; }
+  .auth-switch { text-align: center; margin-top: 16px; font-size: 0.85rem; color: var(--muted); }
+  .auth-switch span { color: var(--accent); cursor: pointer; font-weight: 600; }
+
+  /* FORMS & LAYOUT */
+  .page { display: none; padding: 32px; max-width: 1100px; margin: 0 auto; }
+  .page.active { display: block; }
+  
+  .member-hero { text-align: center; padding: 20px 0 30px; }
+  .member-hero h1 { font-family: 'Space Grotesk', sans-serif; font-size: 2rem; margin-bottom: 8px; }
+  .member-hero p { color: var(--muted); }
+
+  .form-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 32px; max-width: 600px; margin: 0 auto; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .form-group { margin-bottom: 16px; }
+
+  label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px; }
+  select, input, textarea { width: 100%; background: var(--input-bg); border: 1px solid var(--border); border-radius: 8px; padding: 11px 14px; color: var(--text); font-family: 'Inter', sans-serif; font-size: 0.9rem; outline: none; }
+  select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+
+  .category-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .cat-btn { border: 1.5px solid var(--border); border-radius: 10px; background: var(--surface2); padding: 12px 8px; cursor: pointer; text-align: center; color: var(--muted); font-size: 0.8rem; font-weight: 500; }
+  .cat-btn .icon { font-size: 1.5rem; display: block; margin-bottom: 5px; }
+  .cat-btn:hover, .cat-btn.selected { border-color: var(--accent); background: rgba(79,142,247,0.1); color: var(--text); }
+
+  .priority-row { display: flex; gap: 10px; margin-bottom: 16px; }
+  .pri-btn { flex: 1; padding: 9px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--surface2); color: var(--muted); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+  .pri-btn.low.selected   { border-color: var(--green);  background: rgba(34,197,94,0.12);  color: var(--green); }
+  .pri-btn.med.selected   { border-color: var(--yellow); background: rgba(245,158,11,0.12); color: var(--yellow); }
+  .pri-btn.high.selected  { border-color: var(--red);    background: rgba(239,68,68,0.12);  color: var(--red); }
+
+  .submit-btn { width: 100%; padding: 13px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; border-radius: 10px; color: #fff; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 8px; }
+  .success-toast { display: none; background: rgba(34,197,94,0.15); border: 1px solid var(--green); border-radius: 10px; padding: 14px 18px; color: var(--green); font-weight: 500; margin-top: 14px; text-align: center; }
+
+  /* REQUESTS LIST */
+  .my-requests { max-width: 600px; margin: 32px auto 0; }
+  .section-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .badge { background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 2px 10px; font-size: 0.75rem; color: var(--muted); }
+  .req-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 14px; }
+  .req-icon { font-size: 1.4rem; }
+  .req-info { flex: 1; }
+  .req-title { font-weight: 600; font-size: 0.9rem; }
+  .req-note { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+  
+  .status-pill { padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+  .status-pending  { background: rgba(245,158,11,0.15); color: var(--yellow); }
+  .status-progress { background: rgba(79,142,247,0.15); color: var(--accent); }
+  .status-done     { background: rgba(34,197,94,0.15);  color: var(--green); }
+  .empty-state { text-align: center; padding: 24px; color: var(--muted); font-size: 0.85rem; }
+
+  @media (max-width: 768px) { .page { padding: 16px; } .form-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="logo">Building<span>Connect (Member)</span></div>
+  <div class="nav-controls">
+    <div class="theme-switch-wrapper">
+      <span>Dark Mode: <span id="mode-text">ON</span></span>
+      <label class="theme-switch" for="checkbox">
+        <input type="checkbox" id="checkbox" onchange="switchTheme(this)" checked />
+        <div class="slider"></div>
+      </label>
+    </div>
+    <button id="logout-nav-btn" class="logout-btn" style="display:none;" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<div id="auth-panel">
+  <div id="login-box" class="auth-container">
+    <h2>Member Login</h2>
+    <div class="form-group">
+      <label>Mobile Number</label>
+      <input type="tel" id="login-phone" placeholder="Enter Registered Mobile Number">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="••••••••">
+    </div>
+    <button class="submit-btn" onclick="login()">Login</button>
+    <div class="auth-switch">Don't have an account? <span onclick="toggleAuthBoxes(true)">Register with Mobile No.</span></div>
+  </div>
+
+  <div id="register-box" class="auth-container" style="display:none;">
+    <h2>Create Member ID</h2>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Floor</label>
+        <select id="reg-floor">
+          <option value="">Select</option>
+          <option>1st Floor</option><option>2nd Floor</option><option>3rd Floor</option>
+          <option>4th Floor</option><option>5th Floor</option><option>6th Floor</option>
+          <option>7th Floor</option><option>8th Floor</option><option>9th Floor</option><option>10th Floor</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Flat</label>
+        <select id="reg-flat">
+          <option value="">Select</option>
+          <option>Flat A</option><option>Flat B</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Mobile Number (Unique ID)</label>
+      <input type="tel" id="reg-phone" placeholder="e.g. +8801XXXXXXXXX">
+    </div>
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="reg-name" placeholder="Mr. / Ms. Lastname">
+    </div>
+    <div class="form-group">
+      <label>Set Security Password</label>
+      <input type="password" id="reg-pass" placeholder="••••••••">
+    </div>
+    <button class="submit-btn" onclick="register()">Register ID</button>
+    <div class="auth-switch">Already registered? <span onclick="toggleAuthBoxes(false)">Login</span></div>
+  </div>
+</div>
+
+<div id="page-member" class="page">
+  <div class="member-hero">
+    <h1 id="welcome-msg">Welcome</h1>
+    <p>Submit security or technical issues directly to building management.</p>
+  </div>
+
+  <div class="form-card">
+    <label>Requirement Type</label>
+    <div class="category-grid">
+      <div class="cat-btn" onclick="selectCat(this,'Gas')"><span class="icon">🔥</span>Gas</div>
+      <div class="cat-btn" onclick="selectCat(this,'Water')"><span class="icon">💧</span>Water</div>
+      <div class="cat-btn" onclick="selectCat(this,'Food')"><span class="icon">🍽️</span>Food</div>
+      <div class="cat-btn" onclick="selectCat(this,'Electric')"><span class="icon">⚡</span>Electric</div>
+      <div class="cat-btn" onclick="selectCat(this,'Cleaning')"><span class="icon">🧹</span>Cleaning</div>
+      <div class="cat-btn" onclick="selectCat(this,'Other')"><span class="icon">📦</span>Other</div>
+    </div>
+
+    <label>Priority</label>
+    <div class="priority-row">
+      <button class="pri-btn low" onclick="selectPri(this,'low')">🟢 Low</button>
+      <button class="pri-btn med" onclick="selectPri(this,'med')">🟡 Medium</button>
+      <button class="pri-btn high" onclick="selectPri(this,'high')">🔴 Urgent</button>
+    </div>
+
+    <div class="form-group" style="margin-top:16px;">
+      <label>Describe your need</label>
+      <textarea id="mem-desc" placeholder="Provide extra detail for the management team..."></textarea>
+    </div>
+
+    <button class="submit-btn" onclick="submitRequest()">Send to Manager →</button>
+    <div id="success-msg" class="success-toast">✅ Dispatched to Manager Dashboard!</div>
+  </div>
+
+  <div class="my-requests">
+    <div class="section-title">My Dispatched Requests <span class="badge" id="my-count">0</span></div>
+    <div id="my-requests-list"></div>
+  </div>
+</div>
+
+<script>
+let currentMember = null;
+let selectedCat = '';
+let selectedPri = '';
+const catIcons = { Gas:'🔥', Water:'💧', Food:'🍽️', Electric:'⚡', Cleaning:'🧹', Other:'📦' };
+
+// Theme Controls (Explicit Toggle Switches)
+function switchTheme(el) {
+  if(el.checked) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.getElementById('mode-text').textContent = "ON";
+    localStorage.setItem('bc_theme', 'dark');
+  } else {
+    document.documentElement.setAttribute('data-theme', 'light');
+    document.getElementById('mode-text').textContent = "OFF";
+    localStorage.setItem('bc_theme', 'light');
+  }
+}
+
+// Auth UI Switches
+function toggleAuthBoxes(showRegister) {
+  document.getElementById('register-box').style.display = showRegister ? 'block' : 'none';
+  document.getElementById('login-box').style.display = showRegister ? 'none' : 'block';
+}
+
+function register() {
+  const floor = document.getElementById('reg-floor').value;
+  const flat = document.getElementById('reg-flat').value;
+  const phone = document.getElementById('reg-phone').value.trim();
+  const name = document.getElementById('reg-name').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+
+  if(!floor || !flat || !phone || !name || !pass) return alert('Fill all registration fields.');
+
+  let members = JSON.parse(localStorage.getItem('bc_members') || '{}');
+  if(members[phone]) return alert('This Mobile Number is already registered!');
+
+  members[phone] = { floor, flat, phone, name, pass };
+  localStorage.setItem('bc_members', JSON.stringify(members));
+  alert('Account created using your mobile number successfully! Please login.');
+  toggleAuthBoxes(false);
+}
+
+function login() {
+  const phone = document.getElementById('login-phone').value.trim();
+  const pass = document.getElementById('login-pass').value;
+
+  let members = JSON.parse(localStorage.getItem('bc_members') || '{}');
+  if(!members[phone] || members[phone].pass !== pass) return alert('Invalid Mobile Number or Password.');
+
+  currentMember = members[phone];
+  document.getElementById('auth-panel').style.display = 'none';
+  document.getElementById('logout-nav-btn').style.display = 'block';
+  document.getElementById('page-member').classList.add('active');
+  document.getElementById('welcome-msg').textContent = `Welcome, ${currentMember.name} (${currentMember.floor} - ${currentMember.flat})`;
+  
+  renderMyRequests();
+}
+
+function logout() {
+  currentMember = null;
+  document.getElementById('auth-panel').style.display = 'block';
+  document.getElementById('logout-nav-btn').style.display = 'none';
+  document.getElementById('page-member').classList.remove('active');
+}
+
+// Selection Flow
+function selectCat(el, cat) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedCat = cat;
+}
+
+function selectPri(el, pri) {
+  document.querySelectorAll('.pri-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedPri = pri;
+}
+
+function submitRequest() {
+  const desc = document.getElementById('mem-desc').value.trim();
+  if (!selectedCat || !selectedPri || !desc) return alert('Please complete the entire form.');
+
+  let requests = JSON.parse(localStorage.getItem('bc_requests') || '[]');
+  const req = {
+    id: Date.now(),
+    phone: currentMember.phone, // Attaching mobile number directly to requests
+    floor: currentMember.floor,
+    flat: currentMember.flat,
+    name: currentMember.name,
+    category: selectedCat,
+    priority: selectedPri,
+    description: desc,
+    status: 'Pending',
+    date: new Date().toLocaleString('en-US', { dateStyle:'short', timeStyle:'short' })
+  };
+
+  requests.unshift(req);
+  localStorage.setItem('bc_requests', JSON.stringify(requests));
+
+  document.getElementById('mem-desc').value = '';
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.pri-btn').forEach(b => b.classList.remove('selected'));
+  selectedCat = ''; selectedPri = '';
+
+  const toast = document.getElementById('success-msg');
+  toast.style.display = 'block';
+  setTimeout(() => toast.style.display = 'none', 3000);
+
+  renderMyRequests();
+}
+
+function renderMyRequests() {
+  let requests = JSON.parse(localStorage.getItem('bc_requests') || '[]');
+  let filtered = requests.filter(r => r.phone === currentMember.phone);
+  
+  const list = document.getElementById('my-requests-list');
+  const count = document.getElementById('my-count');
+  count.textContent = filtered.length;
+
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty-state">📋 No orders dispatched yet.</div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(r => `
+    <div class="req-item">
+      <div class="req-icon">${catIcons[r.category] || '📦'}</div>
+      <div class="req-info">
+        <div class="req-title">${r.category} — ${r.floor}, ${r.flat}</div>
+        <div class="req-note">${r.description} · <small>${r.date}</small></div>
+      </div>
+      <span class="status-pill ${r.status==='Pending'?'status-pending':r.status==='In Progress'?'status-progress':'status-done'}">${r.status}</span>
+    </div>
+  `).join('');
+}
+
+// Boot up Configuration Setup
+const savedTheme = localStorage.getItem('bc_theme') || 'dark';
+document.documentElement.setAttribute('data-theme', savedTheme);
+if(savedTheme === 'light') {
+  document.getElementById('checkbox').checked = false;
+  document.getElementById('mode-text').textContent = "OFF";
+}
+</script>
+</body>
+</html>

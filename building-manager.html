@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BuildingConnect — Flat Management System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3248;
+    --accent: #4f8ef7;
+    --accent2: #7c5cfc;
+    --green: #22c55e;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --orange: #f97316;
+    --text: #e8eaf6;
+    --muted: #8890b0;
+    --card: #1e2236;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── TOP NAV ── */
+  .topnav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.3px;
+  }
+
+  .logo span { font-weight: 400; -webkit-text-fill-color: var(--muted); }
+
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 4px;
+  }
+
+  .nav-tab {
+    padding: 8px 20px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .nav-tab.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .building-badge {
+    font-size: 0.8rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+
+  /* ── PAGES ── */
+  .page { display: none; padding: 32px; max-width: 1100px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* ── MEMBER PAGE ── */
+  .member-hero {
+    text-align: center;
+    padding: 40px 0 36px;
+  }
+
+  .member-hero h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .member-hero p { color: var(--muted); font-size: 0.95rem; }
+
+  .form-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .form-group { margin-bottom: 16px; }
+
+  label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  select, input, textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  select:focus, input:focus, textarea:focus {
+    border-color: var(--accent);
+  }
+
+  textarea { resize: vertical; min-height: 90px; }
+
+  select option { background: var(--surface2); }
+
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .cat-btn {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface2);
+    padding: 12px 8px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+
+  .cat-btn .icon { font-size: 1.5rem; display: block; margin-bottom: 5px; }
+
+  .cat-btn:hover, .cat-btn.selected {
+    border-color: var(--accent);
+    background: rgba(79,142,247,0.1);
+    color: var(--text);
+  }
+
+  .priority-row { display: flex; gap: 10px; margin-bottom: 16px; }
+
+  .pri-btn {
+    flex: 1;
+    padding: 9px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .pri-btn:hover { opacity: 0.85; }
+
+  .pri-btn.low.selected   { border-color: var(--green);  background: rgba(34,197,94,0.12);  color: var(--green); }
+  .pri-btn.med.selected   { border-color: var(--yellow); background: rgba(245,158,11,0.12); color: var(--yellow); }
+  .pri-btn.high.selected  { border-color: var(--red);    background: rgba(239,68,68,0.12);  color: var(--red); }
+
+  .submit-btn {
+    width: 100%;
+    padding: 13px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    margin-top: 8px;
+  }
+
+  .submit-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .submit-btn:active { transform: translateY(0); }
+
+  .success-toast {
+    display: none;
+    background: rgba(34,197,94,0.15);
+    border: 1px solid var(--green);
+    border-radius: 10px;
+    padding: 14px 18px;
+    color: var(--green);
+    font-weight: 500;
+    margin-top: 14px;
+    text-align: center;
+  }
+
+  /* My Requests */
+  .section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+  }
+
+  .my-requests { max-width: 600px; margin: 32px auto 0; }
+
+  .req-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .req-icon { font-size: 1.4rem; }
+  .req-info { flex: 1; }
+  .req-title { font-weight: 600; font-size: 0.9rem; }
+  .req-sub { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+
+  .status-pill {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .status-pending  { background: rgba(245,158,11,0.15); color: var(--yellow); }
+  .status-progress { background: rgba(79,142,247,0.15); color: var(--accent); }
+  .status-done     { background: rgba(34,197,94,0.15);  color: var(--green); }
+
+  /* ── GETMAN PAGE ── */
+  .dash-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  .dash-header h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+
+  .dash-header p { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+  }
+
+  .stat-label { color: var(--muted); font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-val { font-family: 'Space Grotesk', sans-serif; font-size: 2rem; font-weight: 700; margin-top: 4px; }
+  .stat-sub { color: var(--muted); font-size: 0.75rem; margin-top: 2px; }
+
+  .stat-card.s-pending  .stat-val { color: var(--yellow); }
+  .stat-card.s-progress .stat-val { color: var(--accent); }
+  .stat-card.s-done     .stat-val { color: var(--green); }
+  .stat-card.s-total    .stat-val { color: var(--text); }
+
+  .filter-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .filter-row select {
+    width: auto;
+    min-width: 140px;
+    font-size: 0.85rem;
+    padding: 8px 12px;
+  }
+
+  .filter-search {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .requests-table {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .table-head {
+    display: grid;
+    grid-template-columns: 60px 1fr 100px 100px 120px 130px 110px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .table-row {
+    display: grid;
+    grid-template-columns: 60px 1fr 100px 100px 120px 130px 110px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    font-size: 0.85rem;
+    transition: background 0.15s;
+  }
+
+  .table-row:last-child { border-bottom: none; }
+  .table-row:hover { background: var(--surface2); }
+
+  .flat-num {
+    font-weight: 700;
+    font-family: 'Space Grotesk', sans-serif;
+    color: var(--accent);
+  }
+
+  .req-desc { font-weight: 500; }
+  .req-note { color: var(--muted); font-size: 0.76rem; margin-top: 2px; }
+
+  .cat-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 9px;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .pri-tag {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
+
+  .pri-low  { background: rgba(34,197,94,0.12);  color: var(--green); }
+  .pri-med  { background: rgba(245,158,11,0.12); color: var(--yellow); }
+  .pri-high { background: rgba(239,68,68,0.12);  color: var(--red); }
+
+  .action-btns { display: flex; flex-direction: column; gap: 6px; }
+
+  .btn-start {
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1.5px solid var(--accent);
+    background: rgba(79,142,247,0.12);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-start:hover { background: rgba(79,142,247,0.25); }
+
+  .btn-done {
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1.5px solid var(--green);
+    background: rgba(34,197,94,0.12);
+    color: var(--green);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-done:hover { background: rgba(34,197,94,0.28); transform: scale(1.03); }
+
+  .btn-completed {
+    padding: 7px 10px;
+    border-radius: 7px;
+    border: 1.5px solid var(--green);
+    background: rgba(34,197,94,0.18);
+    color: var(--green);
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-family: 'Inter', sans-serif;
+    text-align: center;
+    letter-spacing: 0.3px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px;
+    color: var(--muted);
+  }
+
+  .empty-state .big { font-size: 2.5rem; margin-bottom: 10px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .page { padding: 16px; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .topnav { padding: 0 16px; }
+    .building-badge { display: none; }
+    .table-head, .table-row {
+      grid-template-columns: 50px 1fr 90px 90px;
+    }
+    .table-head .col-pri, .table-row .col-pri,
+    .table-head .col-date, .table-row .col-date,
+    .table-head .col-action, .table-row .col-action { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="logo">Building<span>Connect</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('member')">🏠 Flat Member</button>
+    <button class="nav-tab" onclick="switchTab('getman')">🔧 Manager Panel</button>
+  </div>
+  <div class="building-badge">
+    <span class="dot"></span>
+    10 Floors · 20 Flats
+  </div>
+</nav>
+
+<!-- ════════════════════ MEMBER PAGE ════════════════════ -->
+<div id="page-member" class="page active">
+  <div class="member-hero">
+    <h1>Submit Your Requirement</h1>
+    <p>Tell us what you need — your request goes directly to the Manager.</p>
+  </div>
+
+  <div class="form-card">
+    <!-- Flat + Name -->
+    <div class="form-row">
+      <div class="form-group">
+        <label>Floor</label>
+        <select id="mem-floor">
+          <option value="">Select Floor</option>
+          <option>1st Floor</option><option>2nd Floor</option><option>3rd Floor</option>
+          <option>4th Floor</option><option>5th Floor</option><option>6th Floor</option>
+          <option>7th Floor</option><option>8th Floor</option><option>9th Floor</option>
+          <option>10th Floor</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Flat Number</label>
+        <select id="mem-flat">
+          <option value="">Select Flat</option>
+          <option>Flat A</option><option>Flat B</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Your Name</label>
+      <input type="text" id="mem-name" placeholder="e.g. Mr. Rahim">
+    </div>
+
+    <!-- Category -->
+    <label>Requirement Type</label>
+    <div class="category-grid">
+      <div class="cat-btn" onclick="selectCat(this,'Gas')"><span class="icon">🔥</span>Gas</div>
+      <div class="cat-btn" onclick="selectCat(this,'Water')"><span class="icon">💧</span>Water</div>
+      <div class="cat-btn" onclick="selectCat(this,'Food')"><span class="icon">🍽️</span>Food</div>
+      <div class="cat-btn" onclick="selectCat(this,'Electric')"><span class="icon">⚡</span>Electric</div>
+      <div class="cat-btn" onclick="selectCat(this,'Cleaning')"><span class="icon">🧹</span>Cleaning</div>
+      <div class="cat-btn" onclick="selectCat(this,'Other')"><span class="icon">📦</span>Other</div>
+    </div>
+
+    <!-- Priority -->
+    <label>Priority</label>
+    <div class="priority-row" style="margin-bottom:16px">
+      <button class="pri-btn low" onclick="selectPri(this,'low')">🟢 Low</button>
+      <button class="pri-btn med" onclick="selectPri(this,'med')">🟡 Medium</button>
+      <button class="pri-btn high" onclick="selectPri(this,'high')">🔴 Urgent</button>
+    </div>
+
+    <div class="form-group">
+      <label>Describe your need</label>
+      <textarea id="mem-desc" placeholder="e.g. Gas pressure is very low since morning, need fix today..."></textarea>
+    </div>
+
+    <button class="submit-btn" onclick="submitRequest()">Send to Manager →</button>
+
+    <div id="success-msg" class="success-toast">
+      ✅ Your request has been sent to the Manager!
+    </div>
+  </div>
+
+  <!-- My Requests -->
+  <div class="my-requests">
+    <div class="section-title">
+      My Recent Requests
+      <span class="badge" id="my-count">0</span>
+    </div>
+    <div id="my-requests-list">
+      <div class="empty-state" style="padding:24px">
+        <div>📋</div>
+        <div style="margin-top:8px;font-size:0.85rem">No requests yet. Submit one above!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ GETMAN PAGE ════════════════════ -->
+<div id="page-getman" class="page">
+  <div class="dash-header">
+    <div>
+      <h1>Manager Dashboard</h1>
+      <p>All flat requirements in one place. Manage and update status.</p>
+    </div>
+    <div style="text-align:right">
+      <div id="dash-time" style="font-size:0.8rem;color:var(--muted)"></div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card s-total">
+      <div class="stat-label">Total Requests</div>
+      <div class="stat-val" id="st-total">0</div>
+      <div class="stat-sub">All time</div>
+    </div>
+    <div class="stat-card s-pending">
+      <div class="stat-label">Pending</div>
+      <div class="stat-val" id="st-pending">0</div>
+      <div class="stat-sub">Awaiting action</div>
+    </div>
+    <div class="stat-card s-progress">
+      <div class="stat-label">In Progress</div>
+      <div class="stat-val" id="st-progress">0</div>
+      <div class="stat-sub">Being handled</div>
+    </div>
+    <div class="stat-card s-done">
+      <div class="stat-label">Completed</div>
+      <div class="stat-val" id="st-done">0</div>
+      <div class="stat-sub">Resolved</div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-row">
+    <input class="filter-search" type="text" placeholder="🔍 Search by flat, name, description…" id="dash-search" oninput="renderDash()">
+    <select id="dash-cat" onchange="renderDash()">
+      <option value="">All Types</option>
+      <option>Gas</option><option>Water</option><option>Food</option>
+      <option>Electric</option><option>Cleaning</option><option>Other</option>
+    </select>
+    <select id="dash-status" onchange="renderDash()">
+      <option value="">All Status</option>
+      <option value="Pending">Pending</option>
+      <option value="In Progress">In Progress</option>
+      <option value="Done">Done</option>
+    </select>
+    <select id="dash-pri" onchange="renderDash()">
+      <option value="">All Priority</option>
+      <option value="high">🔴 Urgent</option>
+      <option value="med">🟡 Medium</option>
+      <option value="low">🟢 Low</option>
+    </select>
+  </div>
+
+  <!-- Table -->
+  <div class="requests-table">
+    <div class="table-head">
+      <div>Flat</div>
+      <div>Request Details</div>
+      <div>Type</div>
+      <div class="col-pri">Priority</div>
+      <div class="col-date">Submitted</div>
+      <div>Name</div>
+      <div class="col-action">Status</div>
+    </div>
+    <div id="dash-rows">
+      <div class="empty-state">
+        <div class="big">📭</div>
+        <div>No requests yet. Flat members will appear here once they submit.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA STORE ──
+let requests = JSON.parse(localStorage.getItem('bc_requests') || '[]');
+let selectedCat = '';
+let selectedPri = '';
+
+const catIcons = { Gas:'🔥', Water:'💧', Food:'🍽️', Electric:'⚡', Cleaning:'🧹', Other:'📦' };
+
+function save() {
+  localStorage.setItem('bc_requests', JSON.stringify(requests));
+}
+
+// ── TAB SWITCH ──
+function switchTab(t) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + t).classList.add('active');
+  event.target.classList.add('active');
+  if (t === 'getman') { renderDash(); updateStats(); }
+  if (t === 'member') renderMyRequests();
+}
+
+// ── CATEGORY SELECT ──
+function selectCat(el, cat) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedCat = cat;
+}
+
+// ── PRIORITY SELECT ──
+function selectPri(el, pri) {
+  document.querySelectorAll('.pri-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedPri = pri;
+}
+
+// ── SUBMIT ──
+function submitRequest() {
+  const floor = document.getElementById('mem-floor').value;
+  const flat  = document.getElementById('mem-flat').value;
+  const name  = document.getElementById('mem-name').value.trim();
+  const desc  = document.getElementById('mem-desc').value.trim();
+
+  if (!floor || !flat || !name || !selectedCat || !selectedPri || !desc) {
+    alert('Please fill in all fields and select a type & priority.');
+    return;
+  }
+
+  const req = {
+    id: Date.now(),
+    floor, flat, name,
+    category: selectedCat,
+    priority: selectedPri,
+    description: desc,
+    status: 'Pending',
+    date: new Date().toLocaleString('en-BD', { dateStyle:'short', timeStyle:'short' })
+  };
+
+  requests.unshift(req);
+  save();
+
+  // Reset
+  document.getElementById('mem-floor').value = '';
+  document.getElementById('mem-flat').value  = '';
+  document.getElementById('mem-name').value  = '';
+  document.getElementById('mem-desc').value  = '';
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.pri-btn').forEach(b => b.classList.remove('selected'));
+  selectedCat = ''; selectedPri = '';
+
+  const toast = document.getElementById('success-msg');
+  toast.style.display = 'block';
+  setTimeout(() => toast.style.display = 'none', 3000);
+
+  renderMyRequests();
+}
+
+// ── MEMBER REQUESTS ──
+function renderMyRequests() {
+  const list = document.getElementById('my-requests-list');
+  const count = document.getElementById('my-count');
+  if (!requests.length) {
+    list.innerHTML = `<div class="empty-state" style="padding:24px"><div>📋</div><div style="margin-top:8px;font-size:0.85rem">No requests yet. Submit one above!</div></div>`;
+    count.textContent = '0';
+    return;
+  }
+  count.textContent = requests.length;
+  list.innerHTML = requests.slice(0,5).map(r => `
+    <div class="req-item">
+      <div class="req-icon">${catIcons[r.category] || '📦'}</div>
+      <div class="req-info">
+        <div class="req-title">${r.category} — ${r.floor}, ${r.flat}</div>
+        <div class="req-note">${r.description.slice(0,60)}${r.description.length>60?'…':''} · ${r.date}</div>
+      </div>
+      <span class="status-pill ${r.status==='Pending'?'status-pending':r.status==='In Progress'?'status-progress':'status-done'}">${r.status}</span>
+    </div>
+  `).join('');
+}
+
+// ── GETMAN DASHBOARD ──
+function renderDash() {
+  const search = document.getElementById('dash-search').value.toLowerCase();
+  const cat    = document.getElementById('dash-cat').value;
+  const status = document.getElementById('dash-status').value;
+  const pri    = document.getElementById('dash-pri').value;
+
+  let filtered = requests.filter(r => {
+    const matchSearch = !search || `${r.flat} ${r.floor} ${r.name} ${r.description} ${r.category}`.toLowerCase().includes(search);
+    const matchCat    = !cat    || r.category === cat;
+    const matchStatus = !status || r.status === status;
+    const matchPri    = !pri    || r.priority === pri;
+    return matchSearch && matchCat && matchStatus && matchPri;
+  });
+
+  const rows = document.getElementById('dash-rows');
+
+  if (!filtered.length) {
+    rows.innerHTML = `<div class="empty-state"><div class="big">📭</div><div>${requests.length?'No requests match your filters.':'No requests submitted yet.'}</div></div>`;
+    return;
+  }
+
+  rows.innerHTML = filtered.map(r => `
+    <div class="table-row">
+      <div class="flat-num">${r.flat}<br><span style="font-size:0.7rem;color:var(--muted);font-weight:400">${r.floor}</span></div>
+      <div>
+        <div class="req-desc">${r.description.slice(0,55)}${r.description.length>55?'…':''}</div>
+        <div class="req-note">${r.date}</div>
+      </div>
+      <div><span class="cat-tag">${catIcons[r.category]} ${r.category}</span></div>
+      <div class="col-pri"><span class="pri-tag pri-${r.priority}">${r.priority==='high'?'🔴 Urgent':r.priority==='med'?'🟡 Medium':'🟢 Low'}</span></div>
+      <div class="col-date" style="font-size:0.78rem;color:var(--muted)">${r.date}</div>
+      <div style="font-size:0.82rem">${r.name}</div>
+      <div class="col-action">
+        <select class="action-select" onchange="updateStatus(${r.id}, this.value)">
+          <option ${r.status==='Pending'?'selected':''}>Pending</option>
+          <option ${r.status==='In Progress'?'selected':''}>In Progress</option>
+          <option ${r.status==='Done'?'selected':''}>Done</option>
+        </select>
+      </div>
+    </div>
+  `).join('');
+
+  updateStats();
+}
+
+function updateStatus(id, status) {
+  const r = requests.find(x => x.id === id);
+  if (r) { r.status = status; save(); renderDash(); renderMyRequests(); }
+}
+
+function updateStats() {
+  document.getElementById('st-total').textContent    = requests.length;
+  document.getElementById('st-pending').textContent  = requests.filter(r=>r.status==='Pending').length;
+  document.getElementById('st-progress').textContent = requests.filter(r=>r.status==='In Progress').length;
+  document.getElementById('st-done').textContent     = requests.filter(r=>r.status==='Done').length;
+}
+
+// ── CLOCK ──
+function updateClock() {
+  const el = document.getElementById('dash-time');
+  if (el) el.textContent = new Date().toLocaleString('en-BD', { dateStyle:'medium', timeStyle:'short' });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── INIT ──
+renderMyRequests();
+</script>
+</body>
+</html>
